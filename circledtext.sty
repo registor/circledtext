@@ -19,7 +19,7 @@
 %%
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
 \RequirePackage{expl3}
-\ProvidesExplPackage{circledtext}{2022-04-28}{v1.1.0}
+\ProvidesExplPackage{circledtext}{2024-09-09}{v1.1.1}
   {Typeset circled text with l3draw}
 
 \RequirePackage { xtemplate, l3keys2e, l3draw, xparse }
@@ -187,18 +187,18 @@
     % 正方形边长
     \dim_compare:nNnTF \l_tmpa_dim > \l_tmpb_dim
       {
-        \dim_gset_eq:NN \l__circledtext_char_box_size_dim \l_tmpa_dim
+        \dim_set_eq:NN \l__circledtext_char_box_size_dim \l_tmpa_dim
       }
       {
-        \dim_gset_eq:NN \l__circledtext_char_box_size_dim \l_tmpb_dim
+        \dim_set_eq:NN \l__circledtext_char_box_size_dim \l_tmpb_dim
       }
 
     % 设置基字符盒子正方形宽和高(相等)
-    \dim_gset_eq:NN \charboxwd \l__circledtext_char_box_size_dim
-    \dim_gset_eq:NN \charboxht \l__circledtext_char_box_size_dim
+    \dim_set_eq:NN \charboxwd \l__circledtext_char_box_size_dim
+    \dim_set_eq:NN \charboxht \l__circledtext_char_box_size_dim
 
     % 外接圆半径
-    \dim_gset:Nn \l__circledtext_char_box_radius_dim
+    \dim_set:Nn \l__circledtext_char_box_radius_dim
       {
         \fp_to_dim:n
           {
@@ -330,6 +330,40 @@
       }
   }
 
+% 无反色底层填充正方形
+\__circledtext_new_char_box_construct:nn { __lowerfilledsquare }
+  {
+    \draw_scope_begin:
+      \color_fill:n { lowerbgboxfill   }
+      \draw_transform_shift:n { (#3-#3*#5)/2, (#4-#4*#6)/2 }
+      \draw_path_rectangle:nn { #1, #2 } { #3*#5, #4*#6 }
+      \draw_path_use_clear:n { fill }
+    \draw_scope_end:
+  }
+
+% 无反色上层填充正方形
+\__circledtext_new_char_box_construct:nn { __upperfilledsquare }
+  {
+    \draw_scope_begin:
+      \color_fill:n { upperbgboxfill   }
+      \draw_transform_shift:n { (#3-#3*#5)/2, (#4-#4*#6)/2 }
+      \draw_path_rectangle:nn { #1, #2 } { #3*#5, #4*#6 }
+      \draw_path_use_clear:n { fill }
+    \draw_scope_end:
+  }
+
+% 无反色阴影填充正方形
+\__circledtext_new_char_box_construct:nn { __shadowfilledsquare }
+  {
+    \draw_scope_begin:
+      \color_fill:n { shadowboxfill   }
+      \draw_transform_shift:n { (#3-#3*#5)/2 + \charboxwd * 0.1,
+                                (#4-#4*#6)/2 - \charboxht * 0.1 }
+      \draw_path_rectangle:nn { #1, #2 } { #3*#5, #4*#6 }
+      \draw_path_use_clear:n { fill }
+    \draw_scope_end:
+  }
+
 % 无反色底层填充内切圆
 \__circledtext_new_char_box_construct:nn { __innerlowerfilledcircle }
   {
@@ -357,6 +391,40 @@
       \color_fill:n { shadowboxfill   }
       \draw_transform_shift:n { \charboxwd*0.1, -\charboxht*0.1 }
       \draw_path_circle:nn { #3/2, #4/2 } { #3*#5/2 }
+      \draw_path_use_clear:n { fill }
+    \draw_scope_end:
+  }
+
+% 无反色底层填充外接圆
+\__circledtext_new_char_box_construct:nn { __outerlowerfilledcircle }
+  {
+    \draw_scope_begin:
+      \color_fill:n { lowerbgboxfill   }
+      \draw_path_circle:nn { #3/2, #4/2 }
+        { \l__circledtext_char_box_radius_dim*#5 }
+      \draw_path_use_clear:n { fill }
+    \draw_scope_end:
+  }
+
+% 无反色上层填充外接圆
+\__circledtext_new_char_box_construct:nn { __outerupperfilledcircle }
+  {
+    \draw_scope_begin:
+      \color_fill:n { upperbgboxfill   }
+      \draw_path_circle:nn { #3/2, #4/2 }
+        { \l__circledtext_char_box_radius_dim*#5 }
+      \draw_path_use_clear:n { fill }
+    \draw_scope_end:
+  }
+
+% 无反色阴影填充外接圆
+\__circledtext_new_char_box_construct:nn { __outershadowfilledcircle }
+  {
+    \draw_scope_begin:
+      \color_fill:n { shadowboxfill   }
+      \draw_transform_shift:n { \charboxwd*0.1, -\charboxht*0.1 }
+      \draw_path_circle:nn { #3/2, #4/2 }
+        { \l__circledtext_char_box_radius_dim*#5 }
       \draw_path_use_clear:n { fill }
     \draw_scope_end:
   }
@@ -402,7 +470,7 @@
         {
           \exp_args:No \draw_dash_pattern:nn { \l__circledtext_dash_pattern_tl } { 0pt }
         }
-      \draw_linewidth:n{ \l__circledtext_cross_linewidth_dim }
+      \draw_set_linewidth:n{ \l__circledtext_cross_linewidth_dim }
       \color_stroke:n { circledtextcrosscolor }
       \draw_transform_shift:n { (#3-#3*#5)/2, (#4-#4*#6)/2 }
       \draw_path_moveto:n { #1   ,    #2 }
@@ -421,7 +489,7 @@
         {
           \exp_args:No \draw_dash_pattern:nn { \l__circledtext_dash_pattern_tl } { 0pt }
         }
-      \draw_linewidth:n{ \l__circledtext_cross_linewidth_dim }
+      \draw_set_linewidth:n{ \l__circledtext_cross_linewidth_dim }
       \color_stroke:n { circledtextcrosscolor }
       \draw_transform_shift:n { (#3-#3*#5)/2, (#4-#4*#6)/2 }
       \draw_path_moveto:n { #3*#5/2,      #2 }
@@ -440,7 +508,7 @@
         {
           \exp_args:No \draw_dash_pattern:nn { \l__circledtext_dash_pattern_tl } { 0pt }
         }
-      \draw_linewidth:n{ \l__circledtext_cross_linewidth_dim }
+      \draw_set_linewidth:n{ \l__circledtext_cross_linewidth_dim }
       \color_stroke:n { circledtextcrosscolor }
       \draw_path_moveto:n
         {
@@ -486,7 +554,7 @@
         {
           \exp_args:No \draw_dash_pattern:nn { \l__circledtext_dash_pattern_tl } { 0pt }
         }
-      \draw_linewidth:n{ \l__circledtext_cross_linewidth_dim }
+      \draw_set_linewidth:n{ \l__circledtext_cross_linewidth_dim }
       \color_stroke:n { circledtextcrosscolor }
       \draw_path_moveto:n
         {
@@ -656,22 +724,45 @@
 % 3同心圆叠加(类似中国象棋棋子形状)
 \__circledtext_new_char_box_construct:nn { ooo }
   {
-    % 绘制棋子阴影(需要局部平移坐标)
-    \__circledtext_char_box_type_c:n { __innershadowfilledcircle }
+    % 绘制填充外接圆阴影
+    \__circledtext_char_box_type_c:n { __outershadowfilledcircle }
                                        {#1} {#2} {#3} {#4} {1.0} {1.0}
-    % 绘制棋子外圈背景
-    \__circledtext_char_box_type_c:n { __innerlowerfilledcircle }
+    % 绘制填充外接圆外圈背景
+    \__circledtext_char_box_type_c:n { __outerlowerfilledcircle }
                                      {#1} {#2} {#3} {#4} {#5} {#6}
-    % 绘制棋子边环背景
-    \__circledtext_char_box_type_c:n { __innerupperfilledcircle }
+    % 绘制填充外接边环背景
+    \__circledtext_char_box_type_c:n { __outerupperfilledcircle }
                                      {#1} {#2} {#3} {#4} {0.88} {0.88}
-    % 绘制棋子内圈背景
-    \__circledtext_char_box_type_c:n { __innerlowerfilledcircle }
+    % 绘制填充外接圆内圈背景
+    \__circledtext_char_box_type_c:n { __outerlowerfilledcircle }
                                      {#1} {#2} {#3} {#4} {0.72} {0.72}
-    % 绘制边环刻环线
-    \__circledtext_char_box_type_c:n { __innercirclebox }
+    % 绘制双边刻环线
+    \__circledtext_char_box_type_c:n { __outercirclebox }
                                      {#1} {#2} {#3} {#4} {0.88} {0.88}
-    \__circledtext_char_box_type_c:n { __innercirclebox }
+    \__circledtext_char_box_type_c:n { __outercirclebox }
+                                     {#1} {#2} {#3} {#4} {0.72} {0.72}
+
+  }
+
+% 3同心正方形叠加
+\__circledtext_new_char_box_construct:nn { OOO }
+  {
+    % 绘制填充正方形阴影
+    \__circledtext_char_box_type_c:n { __shadowfilledsquare }
+                                       {#1} {#2} {#3} {#4} {1.0} {1.0}
+    % 绘制填充正方形外圈背景
+    \__circledtext_char_box_type_c:n { __lowerfilledsquare}
+                                     {#1} {#2} {#3} {#4} {#5} {#6}
+    % 绘制填充正方形边环背景
+    \__circledtext_char_box_type_c:n { __upperfilledsquare}
+                                     {#1} {#2} {#3} {#4} {0.88} {0.88}
+    % 绘制填充正方形内圈背景
+    \__circledtext_char_box_type_c:n { __lowerfilledsquare}
+                                     {#1} {#2} {#3} {#4} {0.72} {0.72}
+    % 绘制双边刻环线
+    \__circledtext_char_box_type_c:n { __squarebox }
+                                     {#1} {#2} {#3} {#4} {0.88} {0.88}
+    \__circledtext_char_box_type_c:n { __squarebox }
                                      {#1} {#2} {#3} {#4} {0.72} {0.72}
 
   }
@@ -1176,7 +1267,7 @@
 
     % 绘制外框并拼装结果
     \draw_begin:
-      \draw_linewidth:n { \l__circledtext_box_linewidth_dim }
+      \draw_set_linewidth:n { \l__circledtext_box_linewidth_dim }
 
       \draw_path_scope_begin:
         \__circledtext_char_box_type_c:n { \l__circledtext_char_box_type_tl }

@@ -30,6 +30,11 @@
     \cs_new_protected:Npn \box_ht_plus_dp:N #1
       { \tex_dimexpr:D \box_ht:N #1 + \box_dp:N #1 \scan_stop: }
   }
+% 保证TeXLive的向上兼容
+\cs_if_free:NT \draw_set_linewidth:n
+	{
+   		\cs_set_eq:NN \draw_set_linewidth:n \draw_linewidth:n
+	}
 
 % 带圈文字用户接口
 % #1 *号命令，实现阴文
